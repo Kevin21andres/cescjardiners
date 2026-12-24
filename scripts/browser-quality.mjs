@@ -101,6 +101,8 @@ try{
   await page.getByRole("button",{name:"Enable reCAPTCHA verification"}).click();
   await page.waitForTimeout(200);
   assert((await page.locator('script[src*="recaptcha"]').count())>=1,"reCAPTCHA not injected after opt-in");
+  await page.locator('form iframe[src*="recaptcha"]').first().waitFor({state:"visible",timeout:20000});
+  assert(await page.locator('form button[type="submit"]').isEnabled(),"Submit must be enabled once reCAPTCHA is ready");
   const bad=await page.request.post(origin+"/api/contact",{
     data:{nom:"Evil",email:"evil@example.com",missatge:"This is malicious",token:"fake"},
     headers:{"origin":"https://malicious.example","content-type":"application/json"},
