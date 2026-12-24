@@ -5,7 +5,8 @@ import Link from "next/link";
 import { copy, routeFor, type Locale } from "@/lib/i18n";
 
 type RecaptchaApi={
-  render:(element:HTMLElement,options:{sitekey:string})=>number;
+  ready:(callback:()=>void)=>void;
+  render?:(element:HTMLElement,options:{sitekey:string})=>number;
   getResponse:(widgetId?:number)=>string;
   reset:(widgetId?:number)=>void;
 };
@@ -30,23 +31,26 @@ export default function LocalizedContactForm({locale}:{locale:Locale}){
     if(!captchaEnabled)return;
     let mounted=true;
     const render=()=>{
-      if(!mounted||!window.grecaptcha||!container.current||widget.current!==null)return;
+      if(!mounted||!window.grecaptcha?.render||!container.current||widget.current!==null)return;
       try {widget.current=window.grecaptcha.render(container.current,{sitekey:key});setCaptchaStatus("ready");}
       catch {setCaptchaStatus("error");}
     };
+    // api.js only defines ready(); render() arrives with a second script.
+    const renderWhenReady=()=>window.grecaptcha?.ready(render);
     const failed=()=>{if(mounted){setCaptchaStatus("error");document.getElementById("cesc-recaptcha")?.remove();}};
     let script=document.getElementById("cesc-recaptcha") as HTMLScriptElement|null;
-    if(!script&&!window.grecaptcha){
+    if(!script&&!window.grecaptcha?.render){
       script=document.createElement("script");
       script.id="cesc-recaptcha";
       script.src=`https://www.google.com/recaptcha/api.js?render=explicit&hl=${locale}`;
       script.async=true;script.defer=true;
       document.head.appendChild(script);
     }
-    script?.addEventListener("load",render);
+    script?.addEventListener("load",renderWhenReady);
     script?.addEventListener("error",failed);
-    render();
-    return ()=>{mounted=false;script?.removeEventListener("load",render);script?.removeEventListener("error",failed);};
+    renderWhenReady();
+    const timer=window.setTimeout(()=>{if(widget.current===null)failed();},15000);
+    return ()=>{mounted=false;window.clearTimeout(timer);script?.removeEventListener("load",renderWhenReady);script?.removeEventListener("error",failed);};
   },[captchaEnabled,locale]);
 
   function change(event:ChangeEvent<HTMLInputElement|HTMLTextAreaElement>){

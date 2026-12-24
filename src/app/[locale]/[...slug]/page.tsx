@@ -177,6 +177,28 @@ function About({locale}:{locale:Locale}){
   </>;
 }
 
+// Paused while the Upstash rate limiter is down (the API answers 503); set to true once it works.
+const contactFormEnabled:boolean=false;
+const pausedText:Record<Locale,string>={
+  ca:"El formulari no està disponible temporalment. Escriu-nos per WhatsApp, truca'ns o envia'ns un correu.",
+  es:"El formulario no está disponible temporalmente. Escríbenos por WhatsApp, llámanos o envíanos un correo.",
+  en:"The form is temporarily unavailable. Message us on WhatsApp, call us or send us an email.",
+};
+
+function ContactPaused({locale}:{locale:Locale}){
+  const c=copy[locale].contact;
+  const button="inline-flex items-center justify-center rounded-full px-6 py-4 text-sm font-bold";
+  return <div id="contact-form-paused" className="self-start border border-warm-line bg-white p-6 shadow-editorial sm:p-10 xl:p-12">
+    <h2 className="font-editorial mb-4 text-4xl text-deep-forest sm:text-5xl">{c.formTitle}</h2>
+    <p className="mb-9 leading-7 text-slate-gray">{pausedText[locale]}</p>
+    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+      <a href="https://wa.me/34638158473" target="_blank" rel="noopener noreferrer" className={`${button} bg-deep-forest text-white hover:bg-forest-green`}>WhatsApp</a>
+      <a href="tel:+34638158473" className={`${button} text-deep-forest ring-1 ring-deep-forest hover:bg-[#EAF0E8]`}>{c.phoneTitle}</a>
+      <a href="mailto:cescjardiners@gmail.com" className={`${button} text-deep-forest ring-1 ring-deep-forest hover:bg-[#EAF0E8]`}>{c.emailTitle}</a>
+    </div>
+  </div>;
+}
+
 function Contact({locale}:{locale:Locale}){
   const c=copy[locale].contact;
   return <section className="bg-warm-paper px-5 py-20 sm:px-10 sm:py-28 lg:px-16">
@@ -192,7 +214,7 @@ function Contact({locale}:{locale:Locale}){
         </div>
         <div className="relative mt-12 hidden h-[350px] overflow-hidden lg:block"><Image src="/images/seleccio-plantes.webp" alt="" fill sizes="40vw" className="object-cover"/></div>
       </aside>
-      <LocalizedContactForm locale={locale}/>
+      {contactFormEnabled?<LocalizedContactForm locale={locale}/>:<ContactPaused locale={locale}/>}
     </div>
   </section>;
 }
