@@ -147,6 +147,10 @@ export function SiteFooter({locale}:{locale:Locale}) {
             <Link href={routeFor(locale,"privacy")} className="hover:text-white">{t.footer.privacy}</Link>
             <Link href={routeFor(locale,"cookies")} className="hover:text-white">{t.footer.cookies}</Link>
           </nav>
+          <a href="https://bykballa.com" className="flex w-full items-baseline gap-1.5 hover:text-white">
+            {t.footer.developedBy}
+            <svg viewBox="0 0 950 499" role="img" aria-label="kb." fill="currentColor" className="h-[.8em] w-auto"><path fillRule="evenodd" d="M0 0 H124 V270 L256 121 H396 L246 293 L396 470 V0 H513 V158 C545 129 580 116 623 116 C730 116 802 195 802 307 C802 419 724 499 624 499 C574 499 533 480 502 444 V490 H252 L124 332 V490 H0 Z M507 307 C507 258 544 219 592 219 C640 219 677 258 677 307 C677 356 640 396 592 396 C544 396 507 356 507 307 Z"/><circle cx="873" cy="417" r="77"/></svg>
+          </a>
         </div>
       </div>
     </footer>
